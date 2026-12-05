@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SORTLAB - Algorithm Performance Analyzer</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0b1120;color:#e5e7eb}
+header{background:#111827;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29364a}
+header h2{letter-spacing:2px}header h2 span{color:#38bdf8}
+header p{color:#94a3b8;font-size:12px;margin-top:5px}
+.online{color:#4ade80;font-size:11px}
+main{max-width:1100px;margin:auto;padding:35px 20px}
+.hero{padding:30px 0}
+.tag{color:#38bdf8;font-size:11px;letter-spacing:1.5px;font-weight:bold}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:18px 0}
+.hero h1 span{color:#38bdf8}
+.hero p,.panel>p{color:#94a3b8;line-height:1.7;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:24px}
+.metric,.panel{background:#151f32;border:1px solid #29364a;border-radius:12px}
+.metric{padding:20px}
+.metric small{color:#94a3b8}
+.metric h2{margin-top:12px;color:#38bdf8;font-size:28px}
+.panel{padding:24px;margin-bottom:22px}
+.heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:20px}
+.heading p{color:#94a3b8;font-size:13px;margin-top:7px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
+label{font-size:13px;color:#cbd5e1}
+select{display:block;width:100%;padding:13px;margin-top:9px;background:#0b1120;border:1px solid #35445c;color:white;border-radius:7px}
+button{padding:13px 18px;border:0;border-radius:7px;background:#0284c7;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#0369a1}
+button:disabled{opacity:.5;cursor:not-allowed}
+#runButton{width:100%}
+.secondary{background:#273449;margin-top:15px}
+.status{color:#94a3b8;margin-top:14px;font-size:12px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.result-card{padding:22px;border-radius:10px;background:#0e2936;border:1px solid #15516b}
+.result-card.radix{background:#142b27;border-color:#236b52}
+.result-card small{color:#94a3b8}
+.result-card h2{font-size:30px;margin:13px 0;color:#38bdf8}
+.result-card.radix h2{color:#4ade80}
+.result-card p{font-size:12px;color:#94a3b8}
+.winner{background:#1e293b;padding:17px;margin-top:18px;border-radius:8px;color:#7dd3fc;font-size:13px;line-height:1.7}
+canvas{width:100%;display:block;margin-top:15px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:580px;margin-top:18px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #29364a;font-size:12px}
+th{color:#38bdf8;background:#1c293c}
+td{color:#cbd5e1}
+.complexity{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.complexity div{background:#0d1728;padding:20px;border-radius:9px}
+.complexity h3{color:#38bdf8;margin-bottom:14px}
+.complexity p{color:#cbd5e1;font-size:13px;margin:10px 0}
+.note{margin-top:15px;line-height:1.6;color:#94a3b8;font-size:12px}
+footer{text-align:center;padding:30px;color:#64748b;font-size:11px;line-height:2}
+@media(max-width:700px){
+header{padding:18px}.online{font-size:9px}
+.metrics{grid-template-columns:1fr 1fr}
+.controls,.result-grid,.complexity{grid-template-columns:1fr}
+.panel{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div>
+<h2>SORT<span>LAB</span></h2>
+<p>Algorithm Performance Observatory</p>
+</div>
+<div class="online">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<section class="hero">
+<div class="tag">DATA STRUCTURES & ALGORITHMS PROJECT</div>
+<h1>Sorting Algorithm<br><span>Performance Analysis</span></h1>
+<p>Experiment with Shell Sort and Radix Sort. Measure execution time, compare performance and discover how input size affects sorting efficiency.</p>
+</section>
+
+<section class="metrics">
+<div class="metric"><small>Algorithms</small><h2>02</h2></div>
+<div class="metric"><small>Dataset Sizes</small><h2>05</h2></div>
+<div class="metric"><small>Input Patterns</small><h2>03</h2></div>
+<div class="metric"><small>Trials</small><h2>05</h2></div>
+</section>
+
+<section class="panel">
+<div class="heading">
+<div>
+<h2>Experiment Configuration</h2>
+<p>Configure your sorting experiment.</p>
+</div>
+</div>
+
+<div class="controls">
+<label>Dataset Size
+<select id="dataset">
+<option value="100">100 Elements</option>
+<option value="500">500 Elements</option>
+<option value="1000" selected>1,000 Elements</option>
+<option value="5000">5,000 Elements</option>
+<option value="10000">10,000 Elements</option>
+</select>
+</label>
+
+<label>Input Pattern
+<select id="pattern">
+<option value="random">Random Data</option>
+<option value="sorted">Already Sorted</option>
+<option value="reverse">Reverse Sorted</option>
+</select>
+</label>
+
+<label>Benchmark Trials
+<select id="trials">
+<option value="3">3 Trials</option>
+<option value="5" selected>5 Trials</option>
+<option value="10">10 Trials</option>
+</select>
+</label>
+</div>
+
+<button id="runButton" onclick="runBenchmark()">RUN PERFORMANCE EXPERIMENT →</button>
+<button class="secondary" id="allButton" onclick="runAll()">RUN ALL DATASET SIZES</button>
+<p id="status" class="status">Ready to start experiment.</p>
+</section>
+
+<section class="panel">
+<div class="heading">
+<div>
+<h2>Performance Results</h2>
+<p>Median execution time across repeated trials.</p>
+</div>
+</div>
+
+<div class="result-grid">
+<div class="result-card">
+<small>SHELL SORT</small>
+<h2 id="shellTime">--</h2>
+<p>Comparison-based sorting</p>
+</div>
+<div class="result-card radix">
+<small>RADIX SORT</small>
+<h2 id="radixTime">--</h2>
+<p>Digit-based sorting</p>
+</div>
+</div>
+
+<div class="winner" id="winner">Run an experiment to discover the faster algorithm.</div>
+</section>
+
+<section class="panel">
+<h2>Execution Time Comparison</h2>
+<p>Compare the measured performance of both algorithms.</p>
+<canvas id="comparisonChart" height="260"></canvas>
+</section>
+
+<section class="panel">
+<h2>Dataset Growth Analysis</h2>
+<p>Observe how execution time changes as dataset size increases.</p>
+<canvas id="growthChart" height="320"></canvas>
+</section>
+
+<section class="panel">
+<h2>Experimental Results</h2>
+<p>Collected benchmark records.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Pattern</th>
+<th>Shell (ms)</th>
+<th>Radix (ms)</th>
+<th>Faster</th>
+</tr>
+</thead>
+<tbody id="results">
+<tr><td colspan="5">No experiments performed yet.</td></tr>
+</tbody>
+</table>
+</div>
+<button class="secondary" onclick="exportCSV()">↓ EXPORT CSV RESULTS</button>
+</section>
+
+<section class="panel">
+<h2>Algorithm Complexity Analysis</h2>
+<div class="complexity">
+<div>
+<h3>Shell Sort</h3>
+<p>Best: O(n log n)*</p>
+<p>Worst: O(n²)*</p>
+<p>Space: O(1)</p>
+</div>
+<div>
+<h3>Radix Sort</h3>
+<p>Time: O(d(n+10))</p>
+<p>Space: O(n+10)</p>
+<p>Stable: Yes</p>
+</div>
+</div>
+<p class="note">*Shell Sort complexity depends on the gap sequence. These bounds are for the commonly used halving sequence. Radix Sort uses stable counting sort for decimal digit passes.</p>
+</section>
+
+<footer>
+SORTLAB | Q9 – SHELL SORT VS RADIX SORT<br>
+DATA STRUCTURES AND ALGORITHMS PROJECT
+</footer>
+
+</main>
+
+<script>
+// DATA GENERATOR
+
+const sizes=[100,500,1000,5000,10000];
+let history=[];
+let growth=[];
+
+function makeData(n,pattern){
+let a=Array.from({length:n},(_,i)=>i+1000);
+
+if(pattern==="random"){
+for(let i=n-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+}
+if(pattern==="reverse")a.reverse();
+return a;
+}
+
+// SHELL SORT
+
+function shellSort(input){
+let a=input.slice();
+let n=a.length;
+
+for(let gap=Math.floor(n/2);gap>0;gap=Math.floor(gap/2)){
+for(let i=gap;i<n;i++){
+let temp=a[i],j=i;
+
+while(j>=gap&&a[j-gap]>temp){
+a[j]=a[j-gap];
+j-=gap;
+}
+a[j]=temp;
+}
+}
+return a;
+}
+
+// RADIX SORT
+
+function radixSort(input){
+let a=input.slice();
+
+if(a.some(x=>!Number.isSafeInteger(x)||x<0))
+throw Error("Radix Sort requires non-negative integers.");
+
+if(!a.length)return a;
+
+let max=Math.max(...a);
+
+for(let exp=1;Math.floor(max/exp)>0;exp*=10){
+let output=new Array(a.length);
+let count=new Array(10).fill(0);
+
+for(let x of a){
+count[Math.floor(x/exp)%10]++;
+}
+
+for(let i=1;i<10;i++){
+count[i]+=count[i-1];
+}
+
+for(let i=a.length-1;i>=0;i--){
+let digit=Math.floor(a[i]/exp)%10;
+output[--count[digit]]=a[i];
+}
+a=output;
+}
+return a;
+}
+
+// VERIFY SORTING
+
+function verify(a){
+for(let i=1;i<a.length;i++){
+if(a[i]<a[i-1])return false;
+}
+return true;
+}
+
+// MEDIAN EXECUTION TIME
+
+function measure(fn,data,trials){
+fn(data);
+let times=[];
+
+for(let i=0;i<trials;i++){
+let start=performance.now();
+let result=fn(data);
+let end=performance.now();
+
+if(!verify(result))throw Error("Sorting failed.");
+
+times.push(end-start);
+}
+
+times.sort((a,b)=>a-b);
+let mid=Math.floor(times.length/2);
+
+return times.length%2
+?times[mid]
+:(times[mid-1]+times[mid])/2;
+}
+
+function fmt(x){return x.toFixed(5)+" ms";}
+
+// RUN ONE EXPERIMENT
+
+function execute(n,pattern,trials){
+let data=makeData(n,pattern);
+
+let shell=measure(shellSort,data,trials);
+let radix=measure(radixSort,data,trials);
+
+let a=shellSort(data);
+let b=radixSort(data);
+
+if(a.some((v,i)=>v!==b[i]))
+throw Error("Algorithm output mismatch.");
+
+let winner=shell<radix?"Shell Sort":
+radix<shell?"Radix Sort":"Tie";
+
+document.getElementById("shellTime").textContent=fmt(shell);
+document.getElementById("radixTime").textContent=fmt(radix);
+
+document.getElementById("winner").textContent=
+winner+" recorded the lower median execution time for this experiment. Both algorithms produced identical sorted results.";
+
+history.push({n,pattern,shell,radix,winner});
+
+let tbody=document.getElementById("results");
+
+if(tbody.textContent.includes("No experiments"))
+tbody.innerHTML="";
+
+let tr=document.createElement("tr");
+
+[n,pattern,fmt(shell),fmt(radix),winner].forEach(x=>{
+let td=document.createElement("td");
+td.textContent=x;
+tr.appendChild(td);
+});
+
+tbody.appendChild(tr);
+
+drawComparison(shell,radix);
+
+return {n,shell,radix};
+}
+
+// SINGLE BENCHMARK
+
+function runBenchmark(){
+const btn=document.getElementById("runButton");
+btn.disabled=true;
+
+try{
+let n=Number(document.getElementById("dataset").value);
+let pattern=document.getElementById("pattern").value;
+let trials=Number(document.getElementById("trials").value);
+
+document.getElementById("status").textContent="Running experiment...";
+
+execute(n,pattern,trials);
+
+document.getElementById("status").textContent=
+"Experiment completed successfully.";
+}catch(e){
+document.getElementById("status").textContent=e.message;
+}finally{
+btn.disabled=false;
+}
+}
+
+// ALL DATASET SIZES
+
+function runAll(){
+const btn=document.getElementById("allButton");
+btn.disabled=true;
+
+growth=[];
+
+try{
+let pattern=document.getElementById("pattern").value;
+let trials=Number(document.getElementById("trials").value);
+
+for(let n of sizes){
+document.getElementById("status").textContent=
+"Testing dataset of "+n+" elements...";
+
+growth.push(execute(n,pattern,trials));
+}
+
+drawGrowth();
+document.getElementById("status").textContent=
+"All dataset experiments completed.";
+}catch(e){
+document.getElementById("status").textContent=e.message;
+}finally{
+btn.disabled=false;
+}
+}
+
+// COMPARISON BAR CHART
+
+function drawComparison(shell,radix){
+let c=document.getElementById("comparisonChart");
+let ctx=c.getContext("2d");
+let w=c.clientWidth,h=260;
+let d=window.devicePixelRatio||1;
+
+c.width=w*d;c.height=h*d;
+ctx.scale(d,d);
+ctx.clearRect(0,0,w,h);
+
+let max=Math.max(shell,radix,0.00001);
+let colors=["#38bdf8","#4ade80"];
+let names=["Shell Sort","Radix Sort"];
+let values=[shell,radix];
+let left=100,available=w-125;
+
+for(let i=0;i<2;i++){
+let y=65+i*85;
+let width=values[i]/max*available;
+
+ctx.fillStyle="#cbd5e1";
+ctx.font="13px Arial";
+ctx.fillText(names[i],10,y+18);
+
+ctx.fillStyle=colors[i];
+ctx.fillRect(left,y,Math.max(width,2),30);
+
+ctx.fillStyle="#e5e7eb";
+ctx.fillText(fmt(values[i]),Math.min(left+width+8,w-100),y+19);
+}
+}
+
+// DATASET GROWTH LINE CHART
+
+function drawGrowth(){
+let c=document.getElementById("growthChart");
+let ctx=c.getContext("2d");
+let w=c.clientWidth,h=320;
+let d=window.devicePixelRatio||1;
+
+c.width=w*d;c.height=h*d;
+ctx.scale(d,d);
+ctx.clearRect(0,0,w,h);
+
+if(!growth.length)return;
+
+let left=65,right=w-25,top=30,bottom=h-55;
+let max=Math.max(...growth.flatMap(r=>[r.shell,r.radix]),0.00001);
+
+ctx.strokeStyle="#334155";
+ctx.fillStyle="#94a3b8";
+ctx.font="11px Arial";
+
+for(let i=0;i<=4;i++){
+let y=bottom-i/4*(bottom-top);
+ctx.beginPath();
+ctx.moveTo(left,y);
+ctx.lineTo(right,y);
+ctx.stroke();
+ctx.fillText((max*i/4).toFixed(3),5,y+4);
+}
+
+function plot(key,color){
+ctx.strokeStyle=color;
+ctx.lineWidth=3;
+ctx.beginPath();
+
+growth.forEach((r,i)=>{
+let x=left+i/Math.max(growth.length-1,1)*(right-left);
+let y=bottom-r[key]/max*(bottom-top);
+if(i===0)ctx.moveTo(x,y);
+else ctx.lineTo(x,y);
+});
+ctx.stroke();
+
+growth.forEach((r,i)=>{
+let x=left+i/Math.max(growth.length-1,1)*(right-left);
+let y=bottom-r[key]/max*(bottom-top);
+ctx.fillStyle=color;
+ctx.beginPath();
+ctx.arc(x,y,4,0,Math.PI*2);
+ctx.fill();
+});
+}
+
+plot("shell","#38bdf8");
+plot("radix","#4ade80");
+
+growth.forEach((r,i)=>{
+let x=left+i/Math.max(growth.length-1,1)*(right-left);
+ctx.fillStyle="#cbd5e1";
+ctx.fillText(r.n.toLocaleString(),x-15,bottom+22);
+});
+
+ctx.fillStyle="#38bdf8";
+ctx.fillText("Shell Sort",left,h-8);
+ctx.fillStyle="#4ade80";
+ctx.fillText("Radix Sort",left+110,h-8);
+}
+
+// CSV EXPORT
+
+function exportCSV(){
+if(!history.length){
+alert("Run an experiment first.");
+return;
+}
+
+let rows=[
+["Dataset","Pattern","Shell Sort (ms)","Radix Sort (ms)","Faster"],
+...history.map(r=>[r.n,r.pattern,r.shell,r.radix,r.winner])
+];
+
+let csv=rows.map(r=>r.map(x=>
+'"'+String(x).replace(/"/g,'""')+'"'
+).join(",")).join("\n");
+
+let blob=new Blob([csv],{type:"text/csv"});
+let url=URL.createObjectURL(blob);
+let link=document.createElement("a");
+
+link.href=url;
+link.download="SORTLAB_results.csv";
+link.click();
+
+URL.revokeObjectURL(url);
+}
+
+window.addEventListener("resize",()=>{
+if(history.length){
+let last=history[history.length-1];
+drawComparison(last.shell,last.radix);
+}
+if(growth.length)drawGrowth();
+});
+</script>
+
+</body>
+</html>
